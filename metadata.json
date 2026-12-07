@@ -1,0 +1,6 @@
+{
+  "name": "Meridian Dispatch",
+  "description": "A live global broadsheet curating the most crucial and attracting news across world affairs, economy, technology, science, and culture.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
