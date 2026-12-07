@@ -5,6 +5,7 @@ import {Header} from './components/Header';
 import {SavedDrawer} from './components/SavedDrawer';
 import {StoryDrawer} from './components/StoryDrawer';
 import type {DeskCategory, EditionResponse, NewsArticle, NewsLens} from './types/news';
+import {fetchClientSideEdition} from './utils/clientWireFallback';
 
 const SAVED_STORAGE_KEY = 'meridian_saved_briefs_v1';
 const THEME_STORAGE_KEY = 'meridian_theme_v1';
@@ -73,11 +74,23 @@ export default function App() {
     setError(null);
 
     try {
-      const res = await fetch(force ? '/api/news?refresh=1' : '/api/news');
-      if (!res.ok) {
-        throw new Error('Could not reach global news wires.');
+      let data: EditionResponse | null = null;
+      try {
+        const res = await fetch(force ? '/api/news?refresh=1' : '/api/news');
+        const contentType = res.headers.get('content-type') ?? '';
+        if (res.ok && contentType.includes('application/json')) {
+          const json: EditionResponse = await res.json();
+          if (Array.isArray(json.articles) && json.articles.length > 0) {
+            data = json;
+          }
+        }
+      } catch {
+        // Fall through to direct browser wire aggregation
       }
-      const data: EditionResponse = await res.json();
+
+      if (!data) {
+        data = await fetchClientSideEdition();
+      }
       setEdition(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load the current edition.');

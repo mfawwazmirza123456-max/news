@@ -36,7 +36,13 @@ export function StoryDrawer({article, isSaved, onToggleSave, onClose}: StoryDraw
     setParagraphs([]);
 
     fetch(`/api/article-preview?url=${encodeURIComponent(article.url)}`)
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('Preview unavailable'))))
+      .then((res) => {
+        const ct = res.headers.get('content-type') ?? '';
+        if (!res.ok || !ct.includes('application/json')) {
+          return Promise.reject(new Error('Preview unavailable'));
+        }
+        return res.json();
+      })
       .then((data: ArticlePreviewResponse) => {
         if (!cancelled && Array.isArray(data.paragraphs)) {
           setParagraphs(data.paragraphs);
